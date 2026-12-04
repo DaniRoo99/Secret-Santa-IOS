@@ -1,0 +1,34 @@
+# CI-only project spec. The real project uses Xcode 27's project.xcproj format, which the
+# Xcode available on GitHub's macOS runners can't open yet. XcodeGen generates a classic
+# .xcodeproj from the same sources so CI can compile the app. Delete this once runners
+# ship an Xcode that reads project.xcproj.
+name: SecretSantaCI
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: "YES"
+    SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: "YES"
+    STRING_CATALOG_GENERATE_SYMBOLS: "YES"
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+targets:
+  SecretSanta:
+    type: application
+    platform: iOS
+    sources:
+      - path: "../../Untitled Project"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.danieleruiu.SecretSantaApp
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: Secret Santa
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"

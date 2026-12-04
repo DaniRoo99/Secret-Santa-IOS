@@ -21,3 +21,4 @@ Thumbs.db
 
 # SwiftPM build output (also used by CI)
 Package.resolved
+.github/ci/*.xcodeproj/
