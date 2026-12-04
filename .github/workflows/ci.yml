@@ -1,10 +1,14 @@
 name: CI
 
+# Runs only on PRs and on merges into the main branches (not on every feature-branch push),
+# and skips changes that can't affect the build, to keep run notifications to a minimum.
 on:
   push:
-    branches: ["**"]
+    branches: [master, develop]
+    paths-ignore: ["**.md", ".gitignore"]
   pull_request:
     branches: [master, develop]
+    paths-ignore: ["**.md", ".gitignore"]
   workflow_dispatch:
 
 permissions:
