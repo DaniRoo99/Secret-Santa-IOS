@@ -1,10 +1,25 @@
 import Foundation
 
 enum MailUtils {
+    enum Errore: Error {
+        case invioDisabilitato
+    }
+
+    /// True quando l'app gira sotto test (XCTest / Swift Testing) o in CI: in questi casi
+    /// nessuna mail reale deve partire.
+    static var invioDisabilitato: Bool {
+        let env = ProcessInfo.processInfo.environment
+        return env["XCTestConfigurationFilePath"] != nil
+            || env["XCTestBundlePath"] != nil
+            || env["CI"] != nil
+            || env["GITHUB_ACTIONS"] != nil
+    }
+
     /// Invia la mail tramite EmailJS e restituisce il codice di stato HTTP.
     static func sendEmail(mittenteRegalo: String,
                           mailMittenteRegalo: String,
                           destinatarioRegalo: String) async throws -> Int {
+        guard !invioDisabilitato else { throw Errore.invioDisabilitato }
         let serviceId = "service_uciqnle"
         let templateId = "template_jxwgd1o"
         let userId = "L8H7TyrXfHWQMMRUT"

@@ -151,7 +151,11 @@ final class ArchivioGruppi {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
             let data = try JSONEncoder.archivio.encode(gruppi)
+            #if os(iOS)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
+            #else
+            try data.write(to: url, options: [.atomic])
+            #endif
         } catch {
             #if DEBUG
             print("Salvataggio gruppi fallito: \(error)")
