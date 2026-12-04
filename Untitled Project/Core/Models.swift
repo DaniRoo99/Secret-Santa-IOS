@@ -28,9 +28,17 @@ final class Destinatario: Equatable {
     }
 }
 
+/// Coppia donatore → destinatario, identificata dagli `id` dei partecipanti.
+/// Usata per salvare esclusioni e abbinamenti.
+nonisolated struct Coppia: Codable, Hashable, Sendable {
+    var donatore: UUID
+    var ricevente: UUID
+}
+
 @Observable
 final class Partecipante: Equatable, Identifiable {
-    let id = UUID()
+    /// Identità stabile del partecipante: viene salvata con il gruppo e preservata dalle copie.
+    let id: UUID
     var nome: String
     var cognome: String
     var mail: String
@@ -42,7 +50,8 @@ final class Partecipante: Equatable, Identifiable {
     var destinatario: Partecipante?
 
     init(_ nome: String, _ cognome: String, _ mail: String, _ telefono: String, _ avatar: String,
-         valorizzato: Bool = true) {
+         valorizzato: Bool = true, id: UUID = UUID()) {
+        self.id = id
         self.nome = nome
         self.cognome = cognome
         self.mail = mail
@@ -55,10 +64,10 @@ final class Partecipante: Equatable, Identifiable {
         Partecipante("", "", "", "", "", valorizzato: false)
     }
 
-    /// Copia: come nell'originale il `destinatario` non viene copiato.
+    /// Copia con lo stesso `id`: come nell'originale il `destinatario` non viene copiato.
     static func daUnAltroPartecipante(_ part: Partecipante) -> Partecipante {
         let copia = Partecipante(part.nome, part.cognome, part.mail, part.telefono, part.avatar,
-                                 valorizzato: part.valorizzato)
+                                 valorizzato: part.valorizzato, id: part.id)
         copia.destinatariAmmessi = part.destinatariAmmessi.map { $0.copy() }
         copia.ultimoDestinatarioDisponibile = part.ultimoDestinatarioDisponibile
         return copia

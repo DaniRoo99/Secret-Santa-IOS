@@ -54,25 +54,11 @@ struct DialogEscludi: View {
         .padding(4)
     }
 
-    /// Logica dello switch di esclusione, invariata rispetto all'originale.
     private func cambiaStato(_ index: Int, _ value: Bool) {
         let dest = partecipante.destinatariAmmessi[index]
         guard !dest.blocked else { return }
-        dest.enabled = value
-        if partecipante.destinatariAmmessi.filter({ $0.enabled }).isEmpty {
+        if !cambiaStatoDestinatario(dest, di: partecipante, value, lista: list) {
             center.showFlushbar(title: "attenzione", message: "escludi_unico_destinatario")
-            dest.enabled = true
-        } else {
-            dest.enabled = value
-            if checkIfOnlyOneDestinatarioEnabled(partecipante.destinatariAmmessi) {
-                if let d = partecipante.destinatariAmmessi.first(where: { $0.enabled }) {
-                    bloccaDestinatarioAgliAltriPartecipantiTranneCheAlMio(list, partecipante, d, true)
-                    partecipante.ultimoDestinatarioDisponibile = d
-                }
-            } else if let ultimo = partecipante.ultimoDestinatarioDisponibile {
-                unlockDestinatario(list, ultimo)
-                partecipante.ultimoDestinatarioDisponibile = nil
-            }
         }
     }
 }

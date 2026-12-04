@@ -1,0 +1,73 @@
+name: CI
+
+# Runs only on PRs and on merges into the main branches (not on every feature-branch push),
+# and skips changes that can't affect the build, to keep run notifications to a minimum.
+on:
+  push:
+    branches: [master, develop]
+    paths-ignore: ["**.md", ".gitignore"]
+  pull_request:
+    branches: [master, develop]
+    paths-ignore: ["**.md", ".gitignore"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # MailUtils non invia mai mail quando CI è impostata: nessun job deve contattare EmailJS.
+  CI: "true"
+
+jobs:
+  core-tests:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2-jammy
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cache SwiftPM build
+        uses: actions/cache@v5
+        with:
+          path: .build
+          key: spm-linux-${{ hashFiles('Package.swift', 'Untitled Project/Core/**', 'Tests/**') }}
+          restore-keys: spm-linux-
+      - name: Run tests
+        run: swift test --parallel
+
+  ios-build:
+    name: iOS app build + core tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Run core tests
+        run: swift test --parallel
+      - name: Generate CI Xcode project
+        # The checked-in project uses Xcode 27's project.xcproj format, which the runner's
+        # Xcode can't read yet; build a classic project from the same sources instead.
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec .github/ci/project.yml
+      - name: Build app for iOS Simulator
+        run: |
+          xcodebuild build \
+            -project .github/ci/SecretSantaCI.xcodeproj \
+            -scheme SecretSanta \
+            -destination "generic/platform=iOS Simulator" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            > xcodebuild.log 2>&1 || true
+          grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" xcodebuild.log | sort -u || true
+          grep -q "BUILD SUCCEEDED" xcodebuild.log
+          grep -q "BUILD SUCCEEDED" xcodebuild.log

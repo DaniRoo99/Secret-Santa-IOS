@@ -3,6 +3,7 @@ import SwiftUI
 struct InviaMailScreen: View {
     @Environment(AppState.self) private var appState
     @Environment(OverlayCenter.self) private var center
+    @Environment(ArchivioGruppi.self) private var archivio
 
     var body: some View {
         ScrollView {
@@ -28,6 +29,7 @@ struct InviaMailScreen: View {
     private func inviaMail() {
         let appState = appState
         let center = center
+        let archivio = archivio
         let accoppiamenti = appState.accoppiamenti
         guard !accoppiamenti.isEmpty, !center.isLoading else { return }
         center.isLoading = true
@@ -58,6 +60,7 @@ struct InviaMailScreen: View {
             }
             center.isLoading = false
             if tutteInviate {
+                appState.registraEstrazione(in: archivio)
                 center.showToast("mail_inviate")
                 appState.path = []
             } else {
