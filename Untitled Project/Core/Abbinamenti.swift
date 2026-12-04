@@ -48,7 +48,7 @@ func assegnaAvatarRandom(_ listaAvatar: inout [String]) -> String? {
 // MARK: - Abbinamenti
 
 /// Quanto evitare di ripetere gli abbinamenti degli anni passati.
-enum EvitaRipetizioni: String, Codable, CaseIterable, Identifiable {
+nonisolated enum EvitaRipetizioni: String, Codable, CaseIterable, Identifiable, Sendable {
     case no, preferibilmente, forte
     var id: String { rawValue }
 

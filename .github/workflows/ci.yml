@@ -26,7 +26,7 @@ jobs:
   core-tests:
     name: Core tests (Linux)
     runs-on: ubuntu-latest
-    container: swift:6.0-jammy
+    container: swift:6.2-jammy
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5

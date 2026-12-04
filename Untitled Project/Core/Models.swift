@@ -30,7 +30,7 @@ final class Destinatario: Equatable {
 
 /// Coppia donatore → destinatario, identificata dagli `id` dei partecipanti.
 /// Usata per salvare esclusioni e abbinamenti.
-struct Coppia: Codable, Hashable {
+nonisolated struct Coppia: Codable, Hashable, Sendable {
     var donatore: UUID
     var ricevente: UUID
 }

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Dati anagrafici di un partecipante salvato in un gruppo.
-struct PartecipanteSalvato: Codable, Hashable, Identifiable {
+nonisolated struct PartecipanteSalvato: Codable, Hashable, Identifiable, Sendable {
     var id: UUID
     var nome: String
     var cognome: String
@@ -10,6 +10,7 @@ struct PartecipanteSalvato: Codable, Hashable, Identifiable {
     var telefono: String
     var avatar: String
 
+    @MainActor
     init(_ p: Partecipante) {
         id = p.id
         nome = p.nome
@@ -19,25 +20,21 @@ struct PartecipanteSalvato: Codable, Hashable, Identifiable {
         avatar = p.avatar
     }
 
+    @MainActor
     func partecipante() -> Partecipante {
         Partecipante(nome, cognome, mail, telefono, avatar, id: id)
-    }
-
-    /// Stessa semantica di `Partecipante ==`: stessa mail o stesso telefono.
-    func corrisponde(a p: Partecipante) -> Bool {
-        mail == p.mail || telefono == p.telefono
     }
 }
 
 /// Un'estrazione confermata (tutte le mail inviate). Le coppie non vengono mai mostrate
 /// nell'app: servono solo per evitare di ripetere gli stessi abbinamenti negli anni.
-struct Estrazione: Codable, Hashable, Identifiable {
+nonisolated struct Estrazione: Codable, Hashable, Identifiable, Sendable {
     var id = UUID()
     var data: Date
     var coppie: [Coppia]
 }
 
-struct GruppoSalvato: Codable, Hashable, Identifiable {
+nonisolated struct GruppoSalvato: Codable, Hashable, Identifiable, Sendable {
     var id = UUID()
     var nome: String
     var partecipanti: [PartecipanteSalvato]
@@ -52,6 +49,7 @@ struct GruppoSalvato: Codable, Hashable, Identifiable {
     var ultimaEstrazione: Date? { estrazioni.map(\.data).max() }
 
     /// Nome predefinito: i primi nomi dei partecipanti, es. "Anna, Marco, Luca +2".
+    @MainActor
     static func nomePredefinito(_ partecipanti: [Partecipante]) -> String {
         let nomi = partecipanti.prefix(3).map(\.nome).joined(separator: ", ")
         let altri = partecipanti.count - 3
@@ -90,7 +88,7 @@ final class ArchivioGruppi {
     @discardableResult
     func salva(id: UUID?, partecipanti: [Partecipante], esclusioni: [Coppia],
                evitaRipetizioni: EvitaRipetizioni) -> UUID {
-        let salvati = partecipanti.map(PartecipanteSalvato.init)
+        let salvati = partecipanti.map { PartecipanteSalvato($0) }
         if let id, let i = gruppi.firstIndex(where: { $0.id == id }) {
             gruppi[i].partecipanti = salvati
             gruppi[i].esclusioni = esclusioni
