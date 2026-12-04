@@ -11,7 +11,12 @@ enum Route: Hashable {
 final class AppState {
     var path: [Route] = []
     var partecipanti: [Partecipante] = []
-    var accoppiamenti: [Partecipante] = []
+    var accoppiamenti: [Partecipante] = [] {
+        didSet { mailInviate = [] }
+    }
+    /// Partecipanti (degli accoppiamenti correnti) la cui mail è già stata inviata:
+    /// un nuovo tentativo dopo un errore non rimanda le mail già consegnate.
+    var mailInviate: Set<UUID> = []
     var listaAvatar: [String] = AppState.nuovaListaAvatar()
 
     static func nuovaListaAvatar() -> [String] {

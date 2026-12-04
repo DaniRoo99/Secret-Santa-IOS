@@ -97,6 +97,7 @@ struct InserisciPartecipantiScreen: View {
 
 struct PulsanteVolante: View {
     @Environment(AppState.self) private var appState
+    @Environment(OverlayCenter.self) private var center
     let phase: Int
 
     var body: some View {
@@ -106,6 +107,8 @@ struct PulsanteVolante: View {
             } else if let accoppiamenti = creaAccoppiamenti(appState.partecipanti) {
                 appState.accoppiamenti = accoppiamenti
                 appState.path.append(.invia)
+            } else {
+                center.showFlushbar(title: "attenzione", message: "abbinamento_impossibile")
             }
         } label: {
             Image(systemName: "chevron.right")

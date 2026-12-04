@@ -16,40 +16,55 @@ func areThereEsclusioni(_ partecipanti: [Partecipante]) -> Bool {
 
 /// Assegna un avatar casuale (rimuovendolo dalla lista di quelli disponibili).
 func assegnaAvatarRandom(_ listaAvatar: inout [String]) -> String? {
-    guard !listaAvatar.isEmpty else { return nil }
-    let avatarNum = listaAvatar.count == 1 ? 0 : Int.random(in: 0..<(listaAvatar.count - 1))
-    return listaAvatar.remove(at: avatarNum)
+    guard let index = listaAvatar.indices.randomElement() else { return nil }
+    return listaAvatar.remove(at: index)
 }
 
 // MARK: - Abbinamenti
 
-/// Crea gli abbinamenti lavorando su una copia della lista. Restituisce nil se un partecipante
-/// non ha più destinatari disponibili.
+/// Crea gli abbinamenti: ogni partecipante regala a uno dei suoi destinatari abilitati e ogni
+/// destinatario riceve un solo regalo. Il problema è un matching bipartito, risolto con l'algoritmo
+/// dei cammini aumentanti (Kuhn): se un abbinamento valido esiste viene sempre trovato.
+/// Gli ordini vengono mescolati per ottenere un'estrazione casuale.
+/// Restituisce copie dei partecipanti con `destinatario` valorizzato, oppure nil se non esiste
+/// alcun abbinamento compatibile con le esclusioni.
 func creaAccoppiamenti(_ partecipanti: [Partecipante]) -> [Partecipante]? {
-    var result: [Partecipante] = []
-    let list = partecipanti.map { $0.copy() }
-    for partecipante in list {
-        let destinatari = partecipante.destinatariAmmessi.filter { $0.enabled }
-        guard let d = destinatari.randomElement() else { return nil }
-        partecipante.destinatario = d.destinatario
-        result.append(partecipante)
-
-        // tolgo il destinatario selezionato dagli altri partecipanti
-        rimuoviDestinatarioRicorsivo(list, partecipante, d, true)
+    guard partecipanti.count > 1 else { return nil }
+    let presenti = Set(partecipanti.map { ObjectIdentifier($0) })
+    let candidati: [[Partecipante]] = partecipanti.map { p in
+        p.destinatariAmmessi
+            .filter { $0.enabled && $0.destinatario !== p && presenti.contains(ObjectIdentifier($0.destinatario)) }
+            .map(\.destinatario)
+            .shuffled()
     }
-    return result
-}
 
-func rimuoviDestinatarioRicorsivo(_ partecipanti: [Partecipante], _ p: Partecipante, _ d: Destinatario, _ fromOutside: Bool) {
-    for element in partecipanti where element != p {
-        for dest in element.destinatariAmmessi {
-            if dest == d { dest.enabled = false }
-            // se rimane con un solo destinatario lo blocco a tutti gli altri
-            let dList = element.destinatariAmmessi.filter { $0.enabled }
-            if fromOutside && dList.count == 1 {
-                rimuoviDestinatarioRicorsivo(partecipanti, element, dList[0], false)
-            }
+    // destinatario -> indice del partecipante che gli fa il regalo
+    var donatoreDi: [ObjectIdentifier: Int] = [:]
+
+    func cercaCammino(_ i: Int, _ visitati: inout Set<ObjectIdentifier>) -> Bool {
+        for d in candidati[i] {
+            let key = ObjectIdentifier(d)
+            guard visitati.insert(key).inserted else { continue }
+            if let altro = donatoreDi[key], !cercaCammino(altro, &visitati) { continue }
+            donatoreDi[key] = i
+            return true
         }
+        return false
+    }
+
+    for i in partecipanti.indices.shuffled() {
+        var visitati = Set<ObjectIdentifier>()
+        guard cercaCammino(i, &visitati) else { return nil }
+    }
+
+    var scelti = [Partecipante?](repeating: nil, count: partecipanti.count)
+    for (key, i) in donatoreDi {
+        scelti[i] = partecipanti.first { ObjectIdentifier($0) == key }
+    }
+    return partecipanti.indices.map { i in
+        let copia = partecipanti[i].copy()
+        copia.destinatario = scelti[i]
+        return copia
     }
 }
 

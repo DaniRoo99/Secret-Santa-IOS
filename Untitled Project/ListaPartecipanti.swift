@@ -55,7 +55,17 @@ struct ListTilePartecipanti: View {
     }
 
     private func modifica(_ partecipante: Partecipante) {
-        center.showDialog(.inserimento(partecipante, modifica: true)) {
+        // Il dialog lavora su una bozza: le modifiche vengono applicate solo se non creano duplicati.
+        let bozza = partecipante.copy()
+        let originale = (bozza.nome, bozza.cognome, bozza.mail, bozza.telefono)
+        center.showDialog(.inserimento(bozza, modifica: true)) {
+            guard (bozza.nome, bozza.cognome, bozza.mail, bozza.telefono) != originale else { return }
+            let duplicato = appState.partecipanti.contains { $0.id != partecipante.id && $0 == bozza }
+            if duplicato {
+                center.showFlushbar(title: "attenzione", message: "partecipante_presente")
+                return
+            }
+            partecipante.valorizzaPartecipante(bozza, modifica: true)
             aggiornaDestinatariAmmessi(appState.partecipanti)
         }
     }

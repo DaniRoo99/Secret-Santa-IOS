@@ -1,11 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
-    "%lld" : {
-
+    "" : {},
+    "%lld" : {},
+    "abbinamento_impossibile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No valid draw is possible with the current exclusions. Remove some exclusions and try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è possibile creare gli abbinamenti con le esclusioni inserite. Rimuovi qualche esclusione e riprova."
+          }
+        }
+      }
     },
     "aggiungi" : {
       "extractionState" : "manual",
@@ -53,7 +66,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attezione"
+            "value" : "Attenzione"
           }
         }
       }
@@ -139,6 +152,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C'è stato un errore nell'invio delle mail."
+          }
+        }
+      }
+    },
+    "errore_titolo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oops... Something went wrong."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ops... Qualcosa è andato storto."
           }
         }
       }
@@ -296,6 +326,23 @@
         }
       }
     },
+    "mail_inviate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The emails were sent successfully"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le email sono state inviate correttamente"
+          }
+        }
+      }
+    },
     "mail_non_valida" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -370,7 +417,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partecipant"
+            "value" : "Participant"
           }
         },
         "it" : {

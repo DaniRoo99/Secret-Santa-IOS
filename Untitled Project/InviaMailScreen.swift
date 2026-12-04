@@ -29,31 +29,40 @@ struct InviaMailScreen: View {
         let appState = appState
         let center = center
         let accoppiamenti = appState.accoppiamenti
+        guard !accoppiamenti.isEmpty, !center.isLoading else { return }
         center.isLoading = true
         Task {
-            for partecipante in accoppiamenti {
-                let destinatario = "\(partecipante.destinatario?.nome ?? "null") \(partecipante.destinatario?.cognome ?? "null")"
-                var statusCode = -1
+            var tutteInviate = true
+            for partecipante in accoppiamenti where !appState.mailInviate.contains(partecipante.id) {
+                guard let dest = partecipante.destinatario else {
+                    tutteInviate = false
+                    break
+                }
+                let statusCode: Int
                 do {
                     statusCode = try await MailUtils.sendEmail(
                         mittenteRegalo: partecipante.nome,
                         mailMittenteRegalo: partecipante.mail,
-                        destinatarioRegalo: destinatario)
+                        destinatarioRegalo: "\(dest.nome) \(dest.cognome)")
                 } catch {
                     #if DEBUG
                     print("EmailJS errore di rete: \(error)")
                     #endif
+                    statusCode = -1
                 }
                 if statusCode != 200 {
-                    center.showFlushbar(title: "Ops... Qualcosa è andato storto.", message: "errore_invio_mail")
+                    tutteInviate = false
                     break
-                } else {
-                    center.isLoading = false
-                    center.showToast("Le email sono state inviate correttamente")
-                    appState.path = []
                 }
+                appState.mailInviate.insert(partecipante.id)
             }
             center.isLoading = false
+            if tutteInviate {
+                center.showToast("mail_inviate")
+                appState.path = []
+            } else {
+                center.showFlushbar(title: "errore_titolo", message: "errore_invio_mail")
+            }
         }
     }
 }
