@@ -53,8 +53,8 @@ jobs:
         run: |
           xcodebuild build \
             -project "Untitled Project.xcodeproj" \
-            -scheme "Untitled Project" \
-            -destination "generic/platform=iOS Simulator" \
+            -target "Untitled Project" \
+            -sdk iphonesimulator \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
