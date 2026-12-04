@@ -73,6 +73,7 @@ struct ListTilePartecipanti: View {
     private func elimina(_ partecipante: Partecipante) {
         guard let index = appState.partecipanti.firstIndex(where: { $0.id == partecipante.id }) else { return }
         let partTmp = Partecipante.daUnAltroPartecipante(appState.partecipanti[index])
+        let esclusioniPrima = esclusioniUtente(appState.partecipanti)
         appState.partecipanti.remove(at: index)
         aggiornaDestinatariAmmessi(appState.partecipanti)
         let appState = appState
@@ -86,6 +87,8 @@ struct ListTilePartecipanti: View {
             ifUndoExecute: {
                 appState.partecipanti.insert(partTmp, at: min(index, appState.partecipanti.count))
                 aggiornaDestinatariAmmessi(appState.partecipanti)
+                // ripristina anche le esclusioni che coinvolgevano il partecipante eliminato
+                applicaEsclusioni(esclusioniPrima, a: appState.partecipanti)
             }
         )
     }
