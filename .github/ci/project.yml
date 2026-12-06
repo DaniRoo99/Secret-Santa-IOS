@@ -21,10 +21,10 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: "../../Untitled Project"
+      - path: "../../SecretSanta"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.danieleruiu.SecretSantaApp
+        PRODUCT_BUNDLE_IDENTIFIER: com.roo.secretsanta
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: Secret Santa
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"

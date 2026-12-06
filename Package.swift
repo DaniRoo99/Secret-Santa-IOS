@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(
             name: "SecretSantaCore",
-            path: "Untitled Project/Core",
+            path: "SecretSanta/Core",
             // Stesse impostazioni del target dell'app, così i test vedono gli stessi
             // avvisi di concorrenza che vede Xcode.
             swiftSettings: [

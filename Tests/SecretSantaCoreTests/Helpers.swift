@@ -1,28 +1,30 @@
 import Foundation
 @testable import SecretSantaCore
 
-/// Crea `n` partecipanti distinti con i destinatari ammessi già calcolati.
+/// Crea `n` partecipanti distinti.
 func gruppo(_ n: Int) -> [Partecipante] {
-    let lista = (0..<n).map { i in
+    (0..<n).map { i in
         Partecipante("Nome\(i)", "Cognome\(i)", "p\(i)@example.com", "33300000\(i)", "avatar_\(i + 1)")
     }
-    aggiornaDestinatariAmmessi(lista, mantieniEsclusioni: false)
-    return lista
 }
 
-/// Esclude il destinatario `j` per il donatore `i` usando la stessa logica dello switch dell'app.
+/// La coppia "il partecipante `i` regala al partecipante `j`".
+func coppia(_ lista: [Partecipante], _ i: Int, _ j: Int) -> Coppia {
+    Coppia(donatore: lista[i].id, ricevente: lista[j].id)
+}
+
+/// Esclude `j` per il donatore `i` usando la stessa logica dello switch dell'app.
 @discardableResult
-func escludi(_ lista: [Partecipante], _ i: Int, _ j: Int) -> Bool {
-    let dest = lista[i].destinatariAmmessi.first { $0.destinatario.id == lista[j].id }!
-    return cambiaStatoDestinatario(dest, di: lista[i], false, lista: lista)
+func escludi(_ esclusioni: inout Set<Coppia>, _ lista: [Partecipante], _ i: Int, _ j: Int) -> EsitoEsclusione {
+    EsclusioniService.imposta(coppia(lista, i, j), ammessa: false, tra: lista, esclusioni: &esclusioni)
 }
 
 /// Mappa indice donatore → indice destinatario di un'estrazione.
-func indici(_ lista: [Partecipante], _ accoppiamenti: [Partecipante]) -> [Int: Int] {
+func indici(_ lista: [Partecipante], _ accoppiamenti: [Coppia]) -> [Int: Int] {
     var result: [Int: Int] = [:]
     for a in accoppiamenti {
-        let i = lista.firstIndex { $0.id == a.id }!
-        let j = lista.firstIndex { $0.id == a.destinatario!.id }!
+        let i = lista.firstIndex { $0.id == a.donatore }!
+        let j = lista.firstIndex { $0.id == a.ricevente }!
         result[i] = j
     }
     return result

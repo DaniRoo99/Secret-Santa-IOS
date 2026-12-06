@@ -34,7 +34,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .build
-          key: spm-linux-${{ hashFiles('Package.swift', 'Untitled Project/Core/**', 'Tests/**') }}
+          key: spm-linux-${{ hashFiles('Package.swift', 'SecretSanta/Core/**', 'Tests/**') }}
           restore-keys: spm-linux-
       - name: Run tests
         run: swift test --parallel
