@@ -3,7 +3,14 @@ import SwiftUI
 struct CampoDiTestoView: View {
     let tipoCampo: String
     @Binding var text: String
+    /// Aggiunge un asterisco all'etichetta.
+    var obbligatorio = false
     @FocusState private var focused: Bool
+
+    private var etichetta: String {
+        let testo = Bundle.main.localizedString(forKey: tipoCampo, value: nil, table: nil)
+        return obbligatorio ? testo + " *" : testo
+    }
 
     private var mailNonValida: Bool {
         !text.isEmpty && tipoCampo == "mail" && !ValidazioneMailService.isValida(text)
@@ -18,7 +25,7 @@ struct CampoDiTestoView: View {
                     icona
                         .frame(width: 24)
                     ZStack(alignment: .leading) {
-                        Text(LocalizedStringKey(tipoCampo))
+                        Text(verbatim: etichetta)
                             .font(.system(size: floating ? 12 : 16))
                             .foregroundStyle(floating ? Tema.rossoIconeTextFields : Color(red: 129 / 255, green: 129 / 255, blue: 129 / 255))
                             .offset(y: floating ? -18 : 0)

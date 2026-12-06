@@ -3,6 +3,13 @@ import Foundation
 import FoundationNetworking   // URLSession su Linux (CI)
 #endif
 
+/// Identificativi dell'account EmailJS usato per spedire le mail.
+nonisolated struct EmailJSConfig: Sendable {
+    let serviceId: String
+    let templateId: String
+    let userId: String
+}
+
 /// Spedisce le mail tramite l'API di EmailJS.
 final class EmailJSMailSenderService: MailSenderService {
     private enum Errore: Error {
@@ -10,6 +17,11 @@ final class EmailJSMailSenderService: MailSenderService {
     }
 
     private let linkInvioMail = "https://api.emailjs.com/api/v1.0/email/send"
+    private let configurazione: EmailJSConfig
+
+    init(configurazione: EmailJSConfig) {
+        self.configurazione = configurazione
+    }
 
     /// True quando l'app gira sotto test (XCTest / Swift Testing) o in CI: in questi casi
     /// nessuna mail reale deve partire.
@@ -40,19 +52,15 @@ final class EmailJSMailSenderService: MailSenderService {
                                 mailMittenteRegalo: String,
                                 destinatarioRegalo: String) async throws -> Int {
         guard !EmailJSMailSenderService.invioDisabilitato else { throw Errore.invioDisabilitato }
-        let serviceId = "service_uciqnle"
-        let templateId = "template_jxwgd1o"
-        let userId = "L8H7TyrXfHWQMMRUT"
-
         guard let url = URL(string: linkInvioMail) else { return -1 }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("http://localhost", forHTTPHeaderField: "origin")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String: Any] = [
-            "service_id": serviceId,
-            "template_id": templateId,
-            "user_id": userId,
+            "service_id": configurazione.serviceId,
+            "template_id": configurazione.templateId,
+            "user_id": configurazione.userId,
             "template_params": [
                 "mittente_regalo": mittenteRegalo,
                 "mail_mittente_regalo": mailMittenteRegalo,

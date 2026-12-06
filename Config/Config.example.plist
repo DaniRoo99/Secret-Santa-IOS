@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AuthRedirectURL</key>
+	<string>secretsanta://auth-callback</string>
+	<key>EmailJSServiceID</key>
+	<string>INCOLLA_QUI_IL_SERVICE_ID</string>
+	<key>EmailJSTemplateID</key>
+	<string>INCOLLA_QUI_IL_TEMPLATE_ID</string>
+	<key>EmailJSUserID</key>
+	<string>INCOLLA_QUI_LO_USER_ID</string>
+	<key>SupabasePublishableKey</key>
+	<string>INCOLLA_QUI_LA_PUBLISHABLE_KEY</string>
+	<key>SupabaseURL</key>
+	<string>https://INCOLLA_QUI_IL_PROJECT_REF.supabase.co</string>
+</dict>
+</plist>

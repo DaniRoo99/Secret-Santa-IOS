@@ -22,3 +22,7 @@ Thumbs.db
 # SwiftPM build output (also used by CI)
 Package.resolved
 .github/ci/*.xcodeproj/
+
+# Configurazione locale con chiavi (si crea da Config/Config.example.plist)
+SecretSanta/Config/Config.plist
+Config/client_secret_*.json
